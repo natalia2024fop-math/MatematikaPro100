@@ -1,0 +1,699 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Тренажер НМТ: Числа і вирази | математика Pro100</title>
+<style>
+  :root {
+    --primary: #1e3a8a;
+    --accent: #2563eb;
+    --yellow: #facc15;
+    --bg: #f1f5f9;
+    --card: #ffffff;
+    --text: #0f172a;
+    --muted: #475569;
+    --border: #cbd5e1;
+    --correct-bg: #dcfce7;
+    --correct-border: #16a34a;
+    --wrong-bg: #fee2e2;
+    --wrong-border: #dc2626;
+  }
+  * {
+    box-sizing: border-box;
+  }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    background-color: var(--bg);
+    color: var(--text);
+    margin: 0;
+    padding: 16px;
+    line-height: 1.5;
+  }
+  .container {
+    max-width: 820px;
+    margin: 0 auto;
+  }
+  .header {
+    background: linear-gradient(135deg, #1e3a8a 0%, #1d4ed8 100%);
+    color: #ffffff;
+    padding: 20px 24px;
+    border-radius: 14px;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    box-shadow: 0 4px 12px rgba(30, 58, 138, 0.18);
+    margin-bottom: 18px;
+  }
+  .header-title {
+    font-size: 1.3rem;
+    font-weight: 800;
+    margin: 0 0 4px 0;
+  }
+  .header-sub {
+    font-size: 0.9rem;
+    color: #dbeafe;
+    margin: 0;
+  }
+  .logo-badge {
+    background-color: rgba(255, 255, 255, 0.14);
+    border: 1.5px solid rgba(255, 255, 255, 0.35);
+    padding: 8px 14px;
+    border-radius: 10px;
+    font-weight: 800;
+    font-size: 1.15rem;
+    letter-spacing: 0.3px;
+    white-space: nowrap;
+  }
+  .logo-badge span {
+    color: var(--yellow);
+  }
+  .student-bar {
+    background: var(--card);
+    padding: 14px 18px;
+    border-radius: 12px;
+    border: 1px solid var(--border);
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 18px;
+  }
+  .student-bar input {
+    flex: 1 1 240px;
+    padding: 9px 12px;
+    border: 1.5px solid var(--border);
+    border-radius: 8px;
+    font-size: 0.95rem;
+  }
+  .student-bar input:focus {
+    outline: none;
+    border-color: var(--accent);
+  }
+  .timer-box {
+    font-weight: 700;
+    color: var(--primary);
+    background: #eff6ff;
+    padding: 7px 12px;
+    border-radius: 8px;
+    font-size: 0.95rem;
+  }
+  .section-badge {
+    display: inline-block;
+    background: #dbeafe;
+    color: var(--primary);
+    font-weight: 700;
+    font-size: 0.85rem;
+    padding: 4px 12px;
+    border-radius: 20px;
+    margin: 12px 0 10px 0;
+    text-transform: uppercase;
+    letter-spacing: 0.4px;
+  }
+  .q-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 16px 20px;
+    margin-bottom: 14px;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
+    transition: border-color 0.2s;
+  }
+  .q-card.correct {
+    border: 2px solid var(--correct-border);
+    background-color: #f0fdf4;
+  }
+  .q-card.wrong {
+    border: 2px solid var(--wrong-border);
+    background-color: #fef2f2;
+  }
+  .q-header {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    margin-bottom: 12px;
+    font-weight: 600;
+    font-size: 1.02rem;
+  }
+  .q-num {
+    background: var(--accent);
+    color: #fff;
+    font-weight: 700;
+    font-size: 0.85rem;
+    min-width: 28px;
+    height: 28px;
+    border-radius: 8px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    margin-top: 1px;
+  }
+  .options-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+    gap: 8px;
+  }
+  .option-label {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 10px 12px;
+    border: 1.5px solid #e2e8f0;
+    border-radius: 9px;
+    cursor: pointer;
+    background: #f8fafc;
+    transition: all 0.15s;
+    font-size: 0.98rem;
+  }
+  .option-label:hover {
+    border-color: var(--accent);
+    background: #eff6ff;
+  }
+  .option-label input[type="radio"] {
+    accent-color: var(--accent);
+    width: 17px;
+    height: 17px;
+    margin: 0;
+    cursor: pointer;
+  }
+  .option-label.opt-correct {
+    background: var(--correct-bg) !important;
+    border-color: var(--correct-border) !important;
+    font-weight: 700;
+  }
+  .option-label.opt-wrong {
+    background: var(--wrong-bg) !important;
+    border-color: var(--wrong-border) !important;
+  }
+  .frac {
+    display: inline-flex;
+    flex-direction: column;
+    vertical-align: middle;
+    text-align: center;
+    font-size: 0.9em;
+    margin: 0 2px;
+    line-height: 1.1;
+  }
+  .frac > span:first-child {
+    border-bottom: 1.5px solid currentColor;
+    padding: 0 3px 1px 3px;
+  }
+  .frac > span:last-child {
+    padding: 1px 3px 0 3px;
+  }
+  .sqrt {
+    display: inline-flex;
+    align-items: baseline;
+  }
+  .sqrt-rad {
+    border-top: 1.5px solid currentColor;
+    padding: 0 2px;
+  }
+  .explanation {
+    display: none;
+    margin-top: 12px;
+    padding: 10px 14px;
+    border-radius: 8px;
+    background: #ffffff;
+    border-left: 4px solid var(--accent);
+    font-size: 0.92rem;
+    color: #1e293b;
+  }
+  .explanation.visible {
+    display: block;
+  }
+  .actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin: 22px 0;
+  }
+  .btn {
+    border: none;
+    padding: 13px 20px;
+    border-radius: 10px;
+    font-size: 0.98rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: transform 0.1s, opacity 0.2s;
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+  }
+  .btn:active {
+    transform: scale(0.98);
+  }
+  .btn-primary {
+    background: var(--accent);
+    color: #fff;
+    flex: 1 1 220px;
+    box-shadow: 0 4px 10px rgba(37, 99, 235, 0.25);
+  }
+  .btn-primary:hover {
+    background: #1d4ed8;
+  }
+  .btn-secondary {
+    background: #e2e8f0;
+    color: #334155;
+  }
+  .btn-secondary:hover {
+    background: #cbd5e1;
+  }
+  .btn-telegram {
+    background: #0088cc;
+    color: #ffffff;
+    flex: 1 1 220px;
+    box-shadow: 0 4px 10px rgba(0, 136, 204, 0.25);
+  }
+  .btn-telegram:hover {
+    background: #0077b3;
+  }
+  .btn-copy {
+    background: #0f172a;
+    color: #ffffff;
+    flex: 1 1 180px;
+  }
+  .btn-copy:hover {
+    background: #1e293b;
+  }
+  .result-banner {
+    display: none;
+    background: #ffffff;
+    border: 2px solid var(--accent);
+    border-radius: 14px;
+    padding: 20px;
+    margin-bottom: 20px;
+    text-align: center;
+    box-shadow: 0 6px 18px rgba(37, 99, 235, 0.12);
+  }
+  .result-banner.visible {
+    display: block;
+  }
+  .score-big {
+    font-size: 2.1rem;
+    font-weight: 800;
+    color: var(--primary);
+    margin: 6px 0;
+  }
+  .nmt-scale {
+    display: inline-block;
+    background: #fef9c3;
+    border: 1px solid #eab308;
+    color: #854d0e;
+    font-weight: 700;
+    padding: 4px 12px;
+    border-radius: 8px;
+    margin-top: 4px;
+  }
+  .send-panel {
+    margin-top: 16px;
+    padding-top: 14px;
+    border-top: 1px dashed var(--border);
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    justify-content: center;
+  }
+  .status-msg {
+    width: 100%;
+    font-size: 0.88rem;
+    font-weight: 600;
+    margin-top: 6px;
+    color: #16a34a;
+  }
+  sup {
+    font-size: 74%;
+  }
+</style>
+</head>
+<body>
+
+<div class="container">
+  <div class="header">
+    <div>
+      <h1 class="header-title">Тренажер НМТ: Числа і вирази</h1>
+      <p class="header-sub">Дійсні числа, дроби, степені, корені, формули скороченого множення та модуль</p>
+    </div>
+    <div class="logo-badge">математика <span>Pro100</span></div>
+  </div>
+
+  <div class="student-bar">
+    <input type="text" id="studentName" placeholder="Введіть ваше прізвище та ім'я (обов'язково)...">
+    <div class="timer-box">⏱ Час: <span id="timer">00:00</span></div>
+  </div>
+
+  <div id="resultBanner" class="result-banner">
+    <div id="resultStudent" style="font-weight: 700; color: #475569;"></div>
+    <div class="score-big" id="scoreText">0 / 15 балів</div>
+    <div class="nmt-scale" id="percentText">Результат: 0%</div>
+    <p id="feedbackText" style="margin: 10px 0 0 0; color: #334155;"></p>
+
+    <div class="send-panel">
+      <a id="tgShareBtn" href="#" target="_blank" class="btn btn-telegram">✈️ Надіслати результат вчителю (Telegram)</a>
+      <button type="button" class="btn btn-copy" onclick="copyResultText()">📋 Скопіювати звіт (Viber / Клас)</button>
+      <div id="sendStatus" class="status-msg"></div>
+    </div>
+  </div>
+
+  <form id="quizForm">
+    <div class="section-badge">І. Базовий рівень (завдання 1–5)</div>
+    <div id="block-basic"></div>
+
+    <div class="section-badge">ІІ. Середній рівень (завдання 6–10)</div>
+    <div id="block-medium"></div>
+
+    <div class="section-badge">ІІІ. Високий рівень (завдання 11–15)</div>
+    <div id="block-hard"></div>
+
+    <div class="actions">
+      <button type="button" class="btn btn-primary" onclick="checkQuiz()">Перевірити та сформувати звіт</button>
+      <button type="button" class="btn btn-secondary" onclick="resetQuiz()">Пройти заново</button>
+    </div>
+  </form>
+</div>
+
+<script>
+const TEACHER_TELEGRAM_USERNAME = "NataliaYa_ko";
+const GOOGLE_SCRIPT_URL = "";
+
+const frac = (a, b) => `<span class="frac"><span>${a}</span><span>${b}</span></span>`;
+const sqrt = (x) => `<span class="sqrt">&radic;<span class="sqrt-rad">${x}</span></span>`;
+
+const questions = [
+  {
+    level: 'basic',
+    q: `Обчисліть значення виразу ${frac('3', '4')} + 0,25 &minus; ${frac('1', '2')}.`,
+    options: ['0,25', '0,5', '0,75', '1'],
+    correct: 1,
+    exp: `${frac('3', '4')} = 0,75. Тоді 0,75 + 0,25 &minus; 0,5 = 1 &minus; 0,5 = <b>0,5</b>.`
+  },
+  {
+    level: 'basic',
+    q: `Знайдіть значення виразу (2<sup>3</sup>)<sup>2</sup> : 2<sup>4</sup>.`,
+    options: ['2', '4', '8', '16'],
+    correct: 1,
+    exp: `(2<sup>3</sup>)<sup>2</sup> = 2<sup>3&middot;2</sup> = 2<sup>6</sup>. Далі 2<sup>6</sup> : 2<sup>4</sup> = 2<sup>6&minus;4</sup> = 2<sup>2</sup> = <b>4</b>.`
+  },
+  {
+    level: 'basic',
+    q: `Спростіть вираз 5(2<i>a</i> &minus; 3) &minus; 4(2<i>a</i> &minus; 1).`,
+    options: ['2<i>a</i> &minus; 11', '2<i>a</i> &minus; 19', '2<i>a</i> &minus; 14', '18<i>a</i> &minus; 11'],
+    correct: 0,
+    exp: `Розкриваємо дужки: 10<i>a</i> &minus; 15 &minus; 8<i>a</i> + 4 = (10<i>a</i> &minus; 8<i>a</i>) + (&minus;15 + 4) = <b>2<i>a</i> &minus; 11</b>.`
+  },
+  {
+    level: 'basic',
+    q: `Обчисліть значення виразу ${sqrt('36 &middot; 0,25')}.`,
+    options: ['1,5', '3', '9', '18'],
+    correct: 1,
+    exp: `${sqrt('36 &middot; 0,25')} = ${sqrt('36')} &middot; ${sqrt('0,25')} = 6 &middot; 0,5 = <b>3</b>.`
+  },
+  {
+    level: 'basic',
+    q: `За товаром вартістю 400 грн надали знижку 15%. Скільки гривень коштує товар після знижки?`,
+    options: ['385 грн', '360 грн', '340 грн', '60 грн'],
+    correct: 2,
+    exp: `15% від 400 грн становить 400 &middot; 0,15 = 60 грн. Нова ціна: 400 &minus; 60 = <b>340 грн</b>.`
+  },
+  {
+    level: 'medium',
+    q: `Скоротіть дріб ${frac('x<sup>2</sup> &minus; 9', 'x<sup>2</sup> + 6x + 9')}.`,
+    options: [
+      frac('x &minus; 3', 'x + 3'),
+      frac('x + 3', 'x &minus; 3'),
+      frac('&minus;9', '6x + 9'),
+      '&minus;1'
+    ],
+    correct: 0,
+    exp: `У чисельнику різниця квадратів: (x &minus; 3)(x + 3). У знаменнику квадрат суми: (x + 3)<sup>2</sup>. Після скорочення на (x + 3) отримуємо <b>${frac('x &minus; 3', 'x + 3')}</b>.`
+  },
+  {
+    level: 'medium',
+    q: `Обчисліть (${sqrt('12')} &minus; ${sqrt('3')}) &middot; ${sqrt('3')}.`,
+    options: ['3', '6', '9', '3' + sqrt('3')],
+    correct: 0,
+    exp: `${sqrt('12')} = ${sqrt('4 &middot; 3')} = 2${sqrt('3')}. Тоді (2${sqrt('3')} &minus; ${sqrt('3')}) &middot; ${sqrt('3')} = ${sqrt('3')} &middot; ${sqrt('3')} = <b>3</b>.`
+  },
+  {
+    level: 'medium',
+    q: `Знайдіть значення виразу |3 &minus; ${sqrt('10')}| + |2 &minus; ${sqrt('10')}|.`,
+    options: ['1', '5', '5 &minus; 2' + sqrt('10'), '2' + sqrt('10') + ' &minus; 5'],
+    correct: 3,
+    exp: `Оскільки 3 = ${sqrt('9')} &lt; ${sqrt('10')}, то 3 &minus; ${sqrt('10')} &lt; 0, отже |3 &minus; ${sqrt('10')}| = ${sqrt('10')} &minus; 3. Аналогічно |2 &minus; ${sqrt('10')}| = ${sqrt('10')} &minus; 2. Додаємо: (${sqrt('10')} &minus; 3) + (${sqrt('10')} &minus; 2) = <b>2${sqrt('10')} &minus; 5</b>.`
+  },
+  {
+    level: 'medium',
+    q: `Подайте у вигляді степеня з основою <i>a</i> вираз ${frac('a<sup>&minus;4</sup> &middot; a<sup>7</sup>', 'a<sup>&minus;2</sup>')}.`,
+    options: ['<i>a</i>', '<i>a</i><sup>5</sup>', '<i>a</i><sup>1</sup>', '<i>a</i><sup>&minus;5</sup>'],
+    correct: 1,
+    exp: `У чисельнику: <i>a</i><sup>&minus;4+7</sup> = <i>a</i><sup>3</sup>. Ділимо на знаменник: <i>a</i><sup>3 &minus; (&minus;2)</sup> = <i>a</i><sup>3+2</sup> = <b><i>a</i><sup>5</sup></b>.`
+  },
+  {
+    level: 'medium',
+    q: `Виконайте віднімання дробів ${frac('2x', 'x &minus; 4')} &minus; ${frac('8', 'x &minus; 4')}.`,
+    options: ['2', '&minus;2', frac('2x &minus; 8', 'x + 4'), '2x'],
+    correct: 0,
+    exp: `Оскільки знаменники однакові: ${frac('2x &minus; 8', 'x &minus; 4')} = ${frac('2(x &minus; 4)', 'x &minus; 4')} = <b>2</b>.`
+  },
+  {
+    level: 'hard',
+    q: `Спростіть вираз ${sqrt('(a &minus; 5)<sup>2</sup>')} + ${sqrt('(a + 2)<sup>2</sup>')}, якщо &minus;2 &lt; <i>a</i> &lt; 5.`,
+    options: ['2<i>a</i> &minus; 3', '7', '3', '&minus;7'],
+    correct: 1,
+    exp: `${sqrt('x<sup>2</sup>')} = |x|. Якщо &minus;2 &lt; <i>a</i> &lt; 5, то (<i>a</i> &minus; 5) &lt; 0, а (<i>a</i> + 2) &gt; 0. Маємо: |<i>a</i> &minus; 5| + |<i>a</i> + 2| = (5 &minus; <i>a</i>) + (<i>a</i> + 2) = <b>7</b>.`
+  },
+  {
+    level: 'hard',
+    q: `Обчисліть значення виразу ${frac('1', sqrt('5') + 2)} + ${frac('1', sqrt('5') &minus; 2)}.`,
+    options: ['4', '2' + sqrt('5'), '2', '0'],
+    correct: 1,
+    exp: `Зведемо до спільного знаменника (${sqrt('5')} + 2)(${sqrt('5')} &minus; 2) = 5 &minus; 4 = 1. У чисельнику: (${sqrt('5')} &minus; 2) + (${sqrt('5')} + 2) = <b>2${sqrt('5')}</b>.`
+  },
+  {
+    level: 'hard',
+    q: `Відомо, що <i>x</i> + ${frac('1', 'x')} = 4. Знайдіть значення виразу <i>x</i><sup>2</sup> + ${frac('1', 'x<sup>2</sup>')}.`,
+    options: ['16', '14', '18', '12'],
+    correct: 1,
+    exp: `Піднесемо обидві частини рівності до квадрата: (<i>x</i> + ${frac('1', 'x')})<sup>2</sup> = 4<sup>2</sup> &rArr; <i>x</i><sup>2</sup> + 2 &middot; <i>x</i> &middot; ${frac('1', 'x')} + ${frac('1', 'x<sup>2</sup>')} = 16 &rArr; <i>x</i><sup>2</sup> + 2 + ${frac('1', 'x<sup>2</sup>')} = 16 &rArr; <i>x</i><sup>2</sup> + ${frac('1', 'x<sup>2</sup>')} = <b>14</b>.`
+  },
+  {
+    level: 'hard',
+    q: `Обчисліть значення виразу ${frac('15<sup>6</sup>', '3<sup>5</sup> &middot; 5<sup>7</sup>')}.`,
+    options: ['0,6', '1,5', '3', '5'],
+    correct: 0,
+    exp: `Розкладемо 15<sup>6</sup> = (3 &middot; 5)<sup>6</sup> = 3<sup>6</sup> &middot; 5<sup>6</sup>. Тоді ${frac('3<sup>6</sup> &middot; 5<sup>6</sup>', '3<sup>5</sup> &middot; 5<sup>7</sup>')} = ${frac('3<sup>1</sup>', '5<sup>1</sup>')} = ${frac('3', '5')} = <b>0,6</b>.`
+  },
+  {
+    level: 'hard',
+    q: `Спростіть вираз (${frac('a', 'a &minus; b')} &minus; ${frac('b', 'a + b')}) : ${frac('a<sup>2</sup> + b<sup>2</sup>', 'a<sup>2</sup> &minus; b<sup>2</sup>')}.`,
+    options: ['1', '&minus;1', 'a &minus; b', 'a + b'],
+    correct: 0,
+    exp: `У дужках: ${frac('a(a + b) &minus; b(a &minus; b)', '(a &minus; b)(a + b)')} = ${frac('a<sup>2</sup> + ab &minus; ab + b<sup>2</sup>', 'a<sup>2</sup> &minus; b<sup>2</sup>')} = ${frac('a<sup>2</sup> + b<sup>2</sup>', 'a<sup>2</sup> &minus; b<sup>2</sup>')}. Ділимо вираз сам на себе й отримуємо <b>1</b>.`
+  }
+];
+
+const letters = ['А', 'Б', 'В', 'Г'];
+let lastReportText = "";
+
+function renderQuiz() {
+  ['basic', 'medium', 'hard'].forEach(lvl => {
+    document.getElementById(`block-${lvl}`).innerHTML = '';
+  });
+
+  questions.forEach((item, idx) => {
+    const container = document.getElementById(`block-${item.level}`);
+    let optsHtml = '';
+    item.options.forEach((opt, oIdx) => {
+      optsHtml += `
+        <label class="option-label" id="lbl-${idx}-${oIdx}">
+          <input type="radio" name="q${idx}" value="${oIdx}">
+          <span><b>${letters[oIdx]}.</b> ${opt}</span>
+        </label>
+      `;
+    });
+
+    const card = document.createElement('div');
+    card.className = 'q-card';
+    card.id = `card-${idx}`;
+    card.innerHTML = `
+      <div class="q-header">
+        <span class="q-num">${idx + 1}</span>
+        <div>${item.q}</div>
+      </div>
+      <div class="options-grid">${optsHtml}</div>
+      <div class="explanation" id="exp-${idx}">💡 <b>Пояснення:</b> ${item.exp}</div>
+    `;
+    container.appendChild(card);
+  });
+}
+
+let seconds = 0;
+let timerInterval = setInterval(() => {
+  seconds++;
+  const m = String(Math.floor(seconds / 60)).padStart(2, '0');
+  const s = String(seconds % 60).padStart(2, '0');
+  document.getElementById('timer').textContent = `${m}:${s}`;
+}, 1000);
+
+function generateCheckCode(name, score, secs) {
+  let hash = 7;
+  const raw = `${name}|${score}|${secs}|Pro100`;
+  for (let i = 0; i < raw.length; i++) {
+    hash = (hash * 31 + raw.charCodeAt(i)) % 9973;
+  }
+  return `P100-${String(hash).padStart(4, '0')}`;
+}
+
+function checkQuiz() {
+  const nameInput = document.getElementById('studentName');
+  const name = nameInput.value.trim();
+  if (!name) {
+    alert("Будь ласка, введіть ваше прізвище та ім'я у верхньому полі перед перевіркою!");
+    nameInput.focus();
+    return;
+  }
+
+  let score = 0;
+  let details = [];
+
+  questions.forEach((item, idx) => {
+    const card = document.getElementById(`card-${idx}`);
+    const exp = document.getElementById(`exp-${idx}`);
+    const selected = document.querySelector(`input[name="q${idx}"]:checked`);
+
+    card.classList.remove('correct', 'wrong');
+    item.options.forEach((_, oIdx) => {
+      const lbl = document.getElementById(`lbl-${idx}-${oIdx}`);
+      lbl.classList.remove('opt-correct', 'opt-wrong');
+    });
+
+    const correctLbl = document.getElementById(`lbl-${idx}-${item.correct}`);
+    correctLbl.classList.add('opt-correct');
+
+    if (selected) {
+      const val = parseInt(selected.value, 10);
+      if (val === item.correct) {
+        score++;
+        card.classList.add('correct');
+        details.push(`${idx + 1}:✅`);
+      } else {
+        card.classList.add('wrong');
+        document.getElementById(`lbl-${idx}-${val}`).classList.add('opt-wrong');
+        details.push(`${idx + 1}:❌(${letters[val]})`);
+      }
+    } else {
+      card.classList.add('wrong');
+      details.push(`${idx + 1}:⬜`);
+    }
+
+    exp.classList.add('visible');
+  });
+
+  clearInterval(timerInterval);
+  const timeStr = document.getElementById('timer').textContent;
+  const pct = Math.round((score / questions.length) * 100);
+  const code = generateCheckCode(name, score, seconds);
+
+  const banner = document.getElementById('resultBanner');
+  document.getElementById('resultStudent').textContent = `Учень: ${name}`;
+  document.getElementById('scoreText').textContent = `${score} із ${questions.length} балів`;
+  document.getElementById('percentText').textContent = `Успішність: ${pct}% • Час: ${timeStr} • Код: ${code}`;
+
+  let msg = '';
+  if (score >= 13) msg = 'Відмінний результат! Ви впевнено володієте темою «Числа і вирази».';
+  else if (score >= 9) msg = 'Добрий рівень! Перегляньте пояснення до помилок, щоб довести навички до ідеалу.';
+  else msg = 'Варто повторити формули скороченого множення, властивості степенів та коренів. Перегляньте розв’язання нижче!';
+  document.getElementById('feedbackText').textContent = msg;
+
+  lastReportText = 
+    `📊 Тест НМТ: Числа і вирази (математика Pro100)
+` +
+    `👤 Учень: ${name}
+` +
+    `🏆 Результат: ${score}/${questions.length} (${pct}%)
+` +
+    `⏱ Час: ${timeStr}
+` +
+    `🔐 Код перевірки: ${code}
+` +
+    `📝 Відповіді: ${details.join(' ')}`;
+
+  const encodedText = encodeURIComponent(lastReportText);
+  const tgBtn = document.getElementById('tgShareBtn');
+  tgBtn.href = `https://t.me/${TEACHER_TELEGRAM_USERNAME}?text=${encodedText}`;
+
+  const statusEl = document.getElementById('sendStatus');
+  if (GOOGLE_SCRIPT_URL) {
+    statusEl.style.color = '#2563eb';
+    statusEl.textContent = '⏳ Зберігаємо результат у таблицю вчителя...';
+    fetch(GOOGLE_SCRIPT_URL, {
+      method: 'POST',
+      mode: 'no-cors',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        testName: 'Числа і вирази',
+        studentName: name,
+        score: score,
+        total: questions.length,
+        percent: pct + '%',
+        time: timeStr,
+        code: code,
+        details: details.join(' ')
+      })
+    }).then(() => {
+      statusEl.style.color = '#16a34a';
+      statusEl.textContent = '✅ Результат автоматично записано в Google Таблицю вчителя!';
+    }).catch(() => {
+      statusEl.style.color = '#dc2626';
+      statusEl.textContent = '⚠️ Не вдалося відправити автоматично — натисніть кнопку Telegram вище.';
+    });
+  } else {
+    statusEl.textContent = '';
+  }
+
+  banner.classList.add('visible');
+  banner.scrollIntoView({ behavior: 'smooth' });
+}
+
+function copyResultText() {
+  if (!lastReportText) return;
+  navigator.clipboard.writeText(lastReportText).then(() => {
+    const statusEl = document.getElementById('sendStatus');
+    statusEl.style.color = '#16a34a';
+    statusEl.textContent = '✅ Звіт скопійовано! Тепер просто вставте його у чат вчителю.';
+  });
+}
+
+function resetQuiz() {
+  document.getElementById('quizForm').reset();
+  document.getElementById('resultBanner').classList.remove('visible');
+  questions.forEach((item, idx) => {
+    const card = document.getElementById(`card-${idx}`);
+    card.classList.remove('correct', 'wrong');
+    document.getElementById(`exp-${idx}`).classList.remove('visible');
+    item.options.forEach((_, oIdx) => {
+      document.getElementById(`lbl-${idx}-${oIdx}`).classList.remove('opt-correct', 'opt-wrong');
+    });
+  });
+  clearInterval(timerInterval);
+  seconds = 0;
+  document.getElementById('timer').textContent = '00:00';
+  timerInterval = setInterval(() => {
+    seconds++;
+    const m = String(Math.floor(seconds / 60)).padStart(2, '0');
+    const s = String(seconds % 60).padStart(2, '0');
+    document.getElementById('timer').textContent = `${m}:${s}`;
+  }, 1000);
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+renderQuiz();
+</script>
+</body>
+</html>
